@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAZ | Daily Routine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface2: #1a1a1a;
+      --border: #222222;
+      --border2: #2a2a2a;
+      --accent: #c8a96e;
+      --accent2: #7eb8c8;
+      --text: #e8e8e8;
+      --muted: #555555;
+      --muted2: #2e2e2e;
+      --success: #6ec87e;
+      --morning: #c8a96e;
+      --evening: #7eb8c8;
+      --danger: #c86e6e;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(200,169,110,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(126,184,200,0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      letter-spacing: 6px;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .logo span {
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 4px;
+      display: block;
+      margin-top: 4px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .header-right { text-align: right; }
+
+    .date-display {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .streak-display {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .streak-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* NAV */
+    .nav-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      cursor: pointer;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      background: none;
+      transition: all 0.2s;
+    }
+
+    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .nav-tab:hover:not(.active) { color: var(--text); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* PROGRESS */
+    .progress-section { margin-bottom: 28px; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .progress-pct {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .progress-bar { height: 2px; background: var(--border); overflow: hidden; }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--morning), var(--evening));
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* COMPLETE */
+    .complete-banner {
+      display: none;
+      padding: 16px 20px;
+      background: rgba(110,200,126,0.07);
+      border: 1px solid rgba(110,200,126,0.25);
+      border-radius: 4px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .complete-banner.visible { display: block; }
+
+    .complete-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 5px;
+      color: var(--success);
+    }
+
+    .complete-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* SECTION */
+    .section { margin-bottom: 28px; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .morning-dot { background: var(--morning); }
+    .evening-dot { background: var(--evening); }
+    .body-dot    { background: var(--accent2); }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 17px;
+      letter-spacing: 4px;
+    }
+
+    .section-progress {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .section-time {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* SIMPLE ITEMS */
+    .routine-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .routine-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .routine-item:first-child { border-radius: 4px 4px 0 0; }
+    .routine-item:last-child  { border-radius: 0 0 4px 4px; }
+    .routine-item:only-child  { border-radius: 4px; }
+
+    .routine-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0;
+      transition: width 0.3s;
+    }
+
+    .morning-item::before { background: var(--morning); }
+    .evening-item::before { background: var(--evening); }
+    .routine-item.done::before { width: 3px; }
+    .routine-item:hover { background: var(--surface2); border-color: var(--border2); }
+    .routine-item.done  { background: var(--surface2); }
+
+    .check-box {
+      width: 17px; height: 17px;
+      border: 1.5px solid var(--muted);
+      border-radius: 3px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .routine-item.done .check-box { border-color: var(--success); background: var(--success); }
+
+    .check-icon { opacity: 0; color: #000; font-size: 10px; font-weight: 700; transition: opacity 0.15s; }
+    .routine-item.done .check-icon { opacity: 1; }
+
+    .item-content { flex: 1; min-width: 0; }
+
+    .item-name { font-size: 13px; font-weight: 500; color: var(--text); transition: color 0.15s; }
+    .routine-item.done .item-name { color: var(--muted); text-decoration: line-through; text-decoration-color: #333; }
+
+    .item-detail { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    .item-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .tag-body { background: rgba(200,169,110,0.1); color: var(--morning); }
+    .tag-mind { background: rgba(126,184,200,0.1); color: var(--evening); }
+    .tag-care { background: rgba(110,200,126,0.1); color: var(--success); }
+    .tag-home { background: rgba(180,140,220,0.1); color: #b48cdc; }
+
+    /* WORKOUT GROUPS */
+    .workout-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 2px;
+      overflow: hidden;
+    }
+
+    .workout-group-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 15px;
+      cursor: pointer;
+      transition: background 0.15s;
+      user-select: none;
+    }
+
+    .workout-group-header:hover { background: var(--surface2); }
+
+    .wg-check {
+      width: 17px; height: 17px;
+      border: 1.5px solid var(--muted);
+      border-radius: 3px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .wg-check.done { border-color: var(--success); background: var(--success); }
+    .wg-check .check-icon { opacity: 0; color: #000; font-size: 10px; font-weight: 700; transition: opacity 0.15s; }
+    .wg-check.done .check-icon { opacity: 1; }
+
+    .wg-name { font-size: 13px; font-weight: 500; flex: 1; }
+    .wg-name.done { color: var(--muted); text-decoration: line-through; text-decoration-color: #333; }
+
+    .wg-progress { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-right: 6px; }
+
+    .wg-arrow { font-size: 9px; color: var(--muted); transition: transform 0.2s; }
+    .workout-group.open .wg-arrow { transform: rotate(90deg); }
+
+    .workout-sets { display: none; border-top: 1px solid var(--border); }
+    .workout-group.open .workout-sets { display: block; }
+
+    .set-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 15px 9px 42px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-bottom: 1px solid var(--muted2);
+      user-select: none;
+    }
+
+    .set-item:last-child { border-bottom: none; }
+    .set-item:hover { background: var(--surface2); }
+
+    .set-check {
+      width: 15px; height: 15px;
+      border: 1.5px solid var(--muted);
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+    }
+
+    .set-item.done .set-check { border-color: var(--success); background: var(--success); }
+
+    .set-check-icon { opacity: 0; color: #000; font-size: 8px; font-weight: 700; transition: opacity 0.12s; }
+    .set-item.done .set-check-icon { opacity: 1; }
+
+    .set-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); flex: 1; }
+    .set-item.done .set-label { color: var(--muted2); text-decoration: line-through; }
+
+    /* BODY METRICS */
+    .weigh-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .weigh-row:hover { background: var(--surface2); }
+    .weigh-row.done  { background: var(--surface2); }
+    .weigh-name { font-size: 13px; font-weight: 500; flex: 1; }
+
+    .metrics-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .metrics-card-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-group { display: flex; flex-direction: column; gap: 5px; }
+
+    .metric-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .metric-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 7px 10px;
+      transition: border-color 0.15s;
+    }
+
+    .metric-wrap:focus-within { border-color: var(--accent); }
+
+    .metric-input {
+      background: none;
+      border: none;
+      outline: none;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .metric-unit { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); flex-shrink: 0; }
+
+    .save-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 9px 16px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      border-radius: 3px;
+      margin-top: 12px;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .save-btn:hover { background: var(--accent); color: #000; }
+
+    /* ANALYTICS */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-sub { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* BAR CHART */
+    .chart-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 80px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 14px;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 2px 2px 0 0;
+      min-height: 2px;
+    }
+
+    .bar-label { font-family: 'DM Mono', monospace; font-size: 7px; color: var(--muted); }
+
+    /* ITEM TABLE */
+    .item-table {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .table-head {
+      display: grid;
+      grid-template-columns: 1fr 50px 50px 90px;
+      padding: 9px 14px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .th {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .th:not(:first-child) { text-align: center; }
+
+    .t-row {
+      display: grid;
+      grid-template-columns: 1fr 50px 50px 90px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--muted2);
+      align-items: center;
+    }
+
+    .t-row:last-child { border-bottom: none; }
+    .t-name { font-size: 12px; }
+    .t-val  { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-align: center; }
+
+    .pct-wrap { display: flex; align-items: center; gap: 5px; }
+    .pct-bg   { flex: 1; height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+    .pct-fill { height: 100%; border-radius: 1px; }
+    .pct-num  { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); width: 28px; text-align: right; flex-shrink: 0; }
+
+    /* HISTORY GRID */
+    .history-grid {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .h-day {
+      width: 24px; height: 24px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .h-day.full    { background: var(--success); color: #000; border-color: var(--success); }
+    .h-day.partial { background: rgba(110,200,126,0.15); border-color: rgba(110,200,126,0.3); }
+    .h-day.today   { border-color: var(--accent); }
+
+    /* METRICS HISTORY TABLE */
+    .metrics-hist {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .mh-row {
+      display: grid;
+      grid-template-columns: 85px 1fr 1fr 1fr;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--muted2);
+      align-items: center;
+    }
+
+    .mh-row:last-child { border-bottom: none; }
+    .mh-row.head { background: var(--surface2); border-bottom: 1px solid var(--border); }
+
+    .mh-cell { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+    .mh-cell.head { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; }
+    .mh-cell.val  { color: var(--text); font-size: 11px; }
+
+    /* ACTIONS */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 9px 18px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 3px;
+      transition: all 0.2s;
+    }
+
+    .btn:hover        { border-color: var(--accent); color: var(--accent); }
+    .btn-primary      { border-color: var(--accent); color: var(--accent); }
+    .btn-primary:hover{ background: var(--accent); color: #000; }
+    .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    @media (max-width: 500px) {
+      .logo { font-size: 36px; }
+      .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .analytics-grid { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .table-head, .t-row { grid-template-columns: 1fr 44px 90px; }
+      .th:nth-child(3), .t-val:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div>
+      <div class="logo">TAZ<span>DAILY ROUTINE</span></div>
+    </div>
+    <div class="header-right">
+      <div class="date-display" id="dateDisplay"></div>
+      <div class="streak-display" id="streakDisplay">0</div>
+      <div class="streak-label">Day Streak</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('today', this)">Today</button>
+    <button class="nav-tab" onclick="switchTab('analytics', this)">Analytics</button>
+    <button class="nav-tab" onclick="switchTab('body', this)">Body Metrics</button>
+  </div>
+
+  <!-- TODAY -->
+  <div class="tab-content active" id="tab-today">
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-label">Today's Progress</span>
+        <span class="progress-pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="complete-banner" id="completeBanner">
+      <div class="complete-text">ROUTINE COMPLETE</div>
+      <div class="complete-sub">All items done. Well done, Taz.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot morning-dot"></div>
+        <div class="section-title">Morning</div>
+        <span class="section-progress" id="morningProgress"></span>
+        <div class="section-time">06:00 — 07:30</div>
+      </div>
+      <div class="routine-list" id="morningList"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="resetDay()">Reset Today</button>
+      <button class="btn btn-danger" onclick="clearAll()">Clear All Data</button>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="tab-content" id="tab-analytics">
+    <div class="analytics-grid" id="statsGrid"></div>
+
+    <div class="section-label" style="margin-bottom:10px">Daily Completion % — Last 30 Days</div>
+    <div class="chart-wrap">
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+
+    <div class="section-label" style="margin-bottom:10px">Item Completion Rate</div>
+    <div class="item-table">
+      <div class="table-head">
+        <div class="th">Item</div>
+        <div class="th">Done</div>
+        <div class="th">Days</div>
+        <div class="th">Rate</div>
+      </div>
+      <div id="itemTableBody"></div>
+    </div>
+
+    <div class="section-label" style="margin-bottom:10px">30-Day History</div>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+
+  <!-- BODY METRICS -->
+  <div class="tab-content" id="tab-body">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot body-dot"></div>
+        <div class="section-title">Daily Weigh-In</div>
+      </div>
+
+      <div class="weigh-row" id="weighRow" onclick="toggleWeigh()">
+        <div class="check-box" id="weighBox"><span class="check-icon" id="weighIcon">✓</span></div>
+        <div class="weigh-name">体重計測済み</div>
+        <span class="item-tag tag-care">Care</span>
+      </div>
+
+      <div class="metrics-card">
+        <div class="metrics-card-title">Today's Numbers</div>
+        <div class="metrics-grid">
+          <div class="metric-group">
+            <div class="metric-label">体重 / Weight</div>
+            <div class="metric-wrap">
+              <input class="metric-input" type="number" step="0.1" id="inWeight" placeholder="—" />
+              <span class="metric-unit">kg</span>
+            </div>
+          </div>
+          <div class="metric-group">
+            <div class="metric-label">体脂肪率 / Body Fat</div>
+            <div class="metric-wrap">
+              <input class="metric-input" type="number" step="0.1" id="inFat" placeholder="—" />
+              <span class="metric-unit">%</span>
+            </div>
+          </div>
+          <div class="metric-group">
+            <div class="metric-label">筋肉量 / Muscle</div>
+            <div class="metric-wrap">
+              <input class="metric-input" type="number" step="0.1" id="inMuscle" placeholder="—" />
+              <span class="metric-unit">kg</span>
+            </div>
+          </div>
+        </div>
+        <button class="save-btn" id="saveBtn" onclick="saveMetrics()">Save Metrics</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot body-dot"></div>
+        <div class="section-title">History</div>
+      </div>
+      <div class="metrics-hist" id="metricsHist"></div>
+    </div>
+  </div>
+
+</div>
+<script>
+// ── ROUTINE DATA ──────────────────────────────────────────────
+const MORNING = [
+  { id:'m_med',    name:'服薬',             detail:'フィナステリド + ミノキシジル（内服）', tag:'care', tagLabel:'Care', type:'simple' },
+  { id:'m_core',   name:'Core Training',    detail:'Plank / Side Plank / Dead Bug / Bird Dog / Crunch / Situp', tag:'body', tagLabel:'Body', type:'workout',
+    sets:['Plank (30sec ×3)',
+          'Side Plank L (20sec ×2)',
+          'Side Plank R (20sec ×2)',
+          'Dead Bug (×10 ×3)',
+          'Bird Dog (×10 each ×3)',
+          'Crunch (×15 ×2)',
+          'Dumbbell Situp (×8)'] },
+  { id:'m_arm',    name:'Arm Training',     detail:'Dumbbell Curl / Hammer Curl / Triceps Kickback / Bench Press / Row', tag:'body', tagLabel:'Body', type:'workout',
+    sets:['Dumbbell Curl (×12 ×2)',
+          'Hammer Curl (×12 ×2)',
+          'Triceps Kickback (×12 ×2)',
+          'Bench Press (×10 ×2)',
+          'Dumbbell Row (×12 ×2)'] },
+  { id:'m_prot',   name:'Whey Protein',     detail:'トレーニング後30分以内', tag:'body', tagLabel:'Body', type:'simple' },
+  { id:'m_wash',   name:'洗顔',              detail:'Face wash', tag:'care', tagLabel:'Care', type:'simple' },
+  { id:'m_minox',  name:'ミノキシジル外用',  detail:'頭皮塗布', tag:'care', tagLabel:'Care', type:'simple' },
+  { id:'m_skin',   name:'スキンケア',         detail:'保湿 + 毛穴ケア', tag:'care', tagLabel:'Care', type:'simple' },
+  { id:'m_elsa',   name:'Elsa Speak',       detail:'American English 発音トレーニング — 10 min', tag:'mind', tagLabel:'Mind', type:'simple' },
+  { id:'m_weigh',  name:'体重計量',           detail:'体重 / 体脂肪率 / 筋肉量を記録', tag:'care', tagLabel:'Care', type:'simple' },
+  { id:'m_bed',    name:'ベッドメイキング',   detail:'家事', tag:'home', tagLabel:'Home', type:'simple' },
+  { id:'m_garden', name:'庭の水やり',          detail:'家事', tag:'home', tagLabel:'Home', type:'simple' },
+  { id:'m_pod',    name:'Podcast（通勤中）',  detail:'How I Built This / Acquired / Masters of Scale — 30 min', tag:'mind', tagLabel:'Mind', type:'simple' },
+];
+
+const EVENING = [];
+
+const ALL = [...MORNING, ...EVENING];
+const TAG = { body:'tag-body', mind:'tag-mind', care:'tag-care', home:'tag-home' };
+
+// ── KEYS ─────────────────────────────────────────────────────
+const todayStr = () => new Date().toISOString().slice(0,10);
+const DAY_PFX  = 'rtn_day_';
+const HIST_KEY = 'rtn_hist';
+const MET_KEY  = 'rtn_met';
+
+function loadDay(d)    { const s = localStorage.getItem(DAY_PFX+d); return s ? JSON.parse(s) : { checked:{}, sets:{}, weigh:false }; }
+function loadHist()    { return JSON.parse(localStorage.getItem(HIST_KEY)||'{}'); }
+function loadMet()     { return JSON.parse(localStorage.getItem(MET_KEY)||'{}'); }
+
+function saveDay(d, data) {
+  localStorage.setItem(DAY_PFX+d, JSON.stringify(data));
+  const hist = loadHist();
+  const tot  = totalItems();
+  const done = doneItems(data);
+  hist[d] = { done, tot, pct: Math.round(done/tot*100) };
+  localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+}
+
+function totalItems() {
+  return ALL.reduce((n,i) => n + (i.type==='workout' ? i.sets.length : 1), 0);
+}
+
+function doneItems(data) {
+  let n = 0;
+  ALL.forEach(i => {
+    if (i.type==='workout') { n += (data.sets[i.id]||[]).filter(Boolean).length; }
+    else if (data.checked[i.id]) n++;
+  });
+  return n;
+}
+
+// ── STATE ─────────────────────────────────────────────────────
+let TODAY = todayStr();
+let day   = loadDay(TODAY);
+
+// ── TABS ──────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(e => e.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name==='analytics') renderAnalytics();
+  if (name==='body') { renderWeighUI(); renderMetHist(); }
+}
+
+// ── TODAY ─────────────────────────────────────────────────────
+function renderToday() {
+  renderList('morningList', MORNING, 'morning');
+  renderList('eveningList', EVENING, 'evening');
+  updateProgress();
+  renderStreak();
+}
+
+function renderList(id, items, type) {
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  let done=0, tot=0;
+  items.forEach(item => {
+    if (item.type==='workout') {
+      el.appendChild(buildWorkout(item));
+      tot  += item.sets.length;
+      done += (day.sets[item.id]||[]).filter(Boolean).length;
+    } else {
+      el.appendChild(buildSimple(item, type));
+      tot++;
+      if (day.checked[item.id]) done++;
+    }
+  });
+  const prog = document.getElementById(type+'Progress');
+  if (prog) prog.textContent = `${done}/${tot}`;
+}
+
+function buildSimple(item, type) {
+  const div = document.createElement('div');
+  const ok  = !!day.checked[item.id];
+  div.className = `routine-item ${type}-item${ok?' done':''}`;
+  div.innerHTML = `
+    <div class="check-box"><span class="check-icon">✓</span></div>
+    <div class="item-content">
+      <div class="item-name">${item.name}</div>
+      <div class="item-detail">${item.detail}</div>
+    </div>
+    <span class="item-tag ${TAG[item.tag]}">${item.tagLabel}</span>`;
+  div.addEventListener('click', () => {
+    day.checked[item.id] = !day.checked[item.id];
+    saveDay(TODAY, day);
+    renderToday();
+  });
+  return div;
+}
+
+function buildWorkout(item) {
+  const sets   = day.sets[item.id] || [];
+  const doneN  = sets.filter(Boolean).length;
+  const allOk  = doneN === item.sets.length;
+  const inProg = doneN > 0 && !allOk;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'workout-group' + (inProg ? ' open' : '');
+
+  const hdr = document.createElement('div');
+  hdr.className = 'workout-group-header';
+  hdr.innerHTML = `
+    <div class="wg-check${allOk?' done':''}"><span class="check-icon">✓</span></div>
+    <div class="wg-name${allOk?' done':''}">${item.name}</div>
+    <span class="item-tag ${TAG[item.tag]}" style="margin-right:6px">${item.tagLabel}</span>
+    <span class="wg-progress">${doneN}/${item.sets.length}</span>
+    <span class="wg-arrow">▶</span>`;
+  hdr.addEventListener('click', () => wrap.classList.toggle('open'));
+
+  const setsDiv = document.createElement('div');
+  setsDiv.className = 'workout-sets';
+
+  item.sets.forEach((lbl, i) => {
+    const el  = document.createElement('div');
+    const ok  = !!sets[i];
+    el.className = 'set-item' + (ok?' done':'');
+    el.innerHTML = `<div class="set-check"><span class="set-check-icon">✓</span></div><span class="set-label">${lbl}</span>`;
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!day.sets[item.id]) day.sets[item.id] = [];
+      day.sets[item.id][i] = !day.sets[item.id][i];
+      saveDay(TODAY, day);
+      renderToday();
+    });
+    setsDiv.appendChild(el);
+  });
+
+  wrap.appendChild(hdr);
+  wrap.appendChild(setsDiv);
+  return wrap;
+}
+
+function updateProgress() {
+  const tot  = totalItems();
+  const done = doneItems(day);
+  const pct  = Math.round(done/tot*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent  = pct+'%';
+  document.getElementById('completeBanner').classList.toggle('visible', done===tot);
+}
+
+function renderStreak() {
+  const hist = loadHist();
+  let s = 0;
+  for (let i=0; i<365; i++) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    const e = hist[k];
+    if (e && e.pct===100) s++;
+    else if (i===0) {}
+    else break;
+  }
+  document.getElementById('streakDisplay').textContent = s;
+}
+
+// ── ANALYTICS ─────────────────────────────────────────────────
+function renderAnalytics() {
+  const hist   = loadHist();
+  const days30 = Object.values(hist).slice(-30);
+  const avg    = days30.length ? Math.round(days30.reduce((s,d)=>s+(d.pct||0),0)/days30.length) : 0;
+  const full   = days30.filter(d=>d.pct===100).length;
+  const streak = calcStreak(hist);
+  const total  = Object.keys(hist).length;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Avg Completion</div><div class="stat-value">${avg}%</div><div class="stat-sub">Last 30 days</div></div>
+    <div class="stat-card"><div class="stat-label">Perfect Days</div><div class="stat-value">${full}</div><div class="stat-sub">100% days (30d)</div></div>
+    <div class="stat-card"><div class="stat-label">Current Streak</div><div class="stat-value">${streak}</div><div class="stat-sub">Consecutive days</div></div>
+    <div class="stat-card"><div class="stat-label">Total Days</div><div class="stat-value">${total}</div><div class="stat-sub">Tracked</div></div>`;
+
+  // Bar chart
+  const chart = document.getElementById('barChart');
+  chart.innerHTML = '';
+  for (let i=29; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    const e = hist[k];
+    const pct = e ? (e.pct||0) : 0;
+    const isT = k===TODAY;
+    const col  = document.createElement('div');
+    col.className = 'bar-col';
+    const color = pct===100 ? 'var(--success)' : pct>50 ? 'var(--accent)' : pct>0 ? 'rgba(200,169,110,0.35)' : 'var(--border)';
+    col.innerHTML = `
+      <div class="bar-fill" style="height:${Math.max(pct,2)}%;background:${color};${isT?'outline:1px solid var(--accent)':''}" title="${k}: ${pct}%"></div>
+      <div class="bar-label">${d.getDate()}</div>`;
+    chart.appendChild(col);
+  }
+
+  // Item table
+  const body = document.getElementById('itemTableBody');
+  body.innerHTML = '';
+  const trackedDays = Object.keys(hist).length;
+  const counts = {};
+  ALL.forEach(i => { counts[i.id] = 0; });
+
+  Object.keys(hist).forEach(date => {
+    const d = loadDay(date);
+    ALL.forEach(i => {
+      if (i.type==='workout') {
+        const s = d.sets[i.id]||[];
+        if (s.filter(Boolean).length === i.sets.length) counts[i.id]++;
+      } else {
+        if (d.checked[i.id]) counts[i.id]++;
+      }
+    });
+  });
+
+  ALL.forEach(i => {
+    const done = counts[i.id];
+    const pct  = trackedDays ? Math.round(done/trackedDays*100) : 0;
+    const color= pct>=80 ? 'var(--success)' : pct>=50 ? 'var(--accent)' : 'var(--danger)';
+    const row  = document.createElement('div');
+    row.className = 't-row';
+    row.innerHTML = `
+      <div class="t-name">${i.name}</div>
+      <div class="t-val">${done}</div>
+      <div class="t-val">${trackedDays}</div>
+      <div class="t-val">
+        <div class="pct-wrap">
+          <div class="pct-bg"><div class="pct-fill" style="width:${pct}%;background:${color}"></div></div>
+          <span class="pct-num">${pct}%</span>
+        </div>
+      </div>`;
+    body.appendChild(row);
+  });
+
+  // History grid
+  const grid = document.getElementById('historyGrid');
+  grid.innerHTML = '';
+  for (let i=29; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    const e = hist[k];
+    const el = document.createElement('div');
+    el.className = 'h-day';
+    if (k===TODAY) el.classList.add('today');
+    if (e) { if (e.pct===100) el.classList.add('full'); else if (e.pct>0) el.classList.add('partial'); }
+    el.textContent = d.getDate();
+    el.title = `${k}: ${e ? e.pct+'%' : '—'}`;
+    grid.appendChild(el);
+  }
+}
+
+function calcStreak(hist) {
+  let s = 0;
+  for (let i=0; i<365; i++) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    const e = hist[k];
+    if (e && e.pct===100) s++;
+    else if (i===0) {}
+    else break;
+  }
+  return s;
+}
+
+// ── BODY METRICS ─────────────────────────────────────────────
+function toggleWeigh() {
+  day.weigh = !day.weigh;
+  saveDay(TODAY, day);
+  renderWeighUI();
+}
+
+function renderWeighUI() {
+  const ok   = day.weigh;
+  const row  = document.getElementById('weighRow');
+  const box  = document.getElementById('weighBox');
+  const icon = document.getElementById('weighIcon');
+  row.classList.toggle('done', ok);
+  box.style.borderColor = ok ? 'var(--success)' : '';
+  box.style.background  = ok ? 'var(--success)'  : '';
+  icon.style.opacity    = ok ? '1' : '0';
+}
+
+function saveMetrics() {
+  const w = parseFloat(document.getElementById('inWeight').value);
+  const f = parseFloat(document.getElementById('inFat').value);
+  const m = parseFloat(document.getElementById('inMuscle').value);
+  const met = loadMet();
+  met[TODAY] = { weight: isNaN(w)?null:w, fat: isNaN(f)?null:f, muscle: isNaN(m)?null:m };
+  localStorage.setItem(MET_KEY, JSON.stringify(met));
+  renderMetHist();
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = 'Saved ✓';
+  btn.style.cssText = 'background:var(--success);color:#000;border-color:var(--success)';
+  setTimeout(() => { btn.textContent='Save Metrics'; btn.style.cssText=''; }, 1800);
+}
+
+function renderMetHist() {
+  const met  = loadMet();
+  const hist = document.getElementById('metricsHist');
+  if (!hist) return;
+
+  // Populate today inputs
+  if (met[TODAY]) {
+    const m = met[TODAY];
+    if (m.weight!=null) document.getElementById('inWeight').value = m.weight;
+    if (m.fat   !=null) document.getElementById('inFat').value    = m.fat;
+    if (m.muscle!=null) document.getElementById('inMuscle').value = m.muscle;
+  }
+
+  const keys = Object.keys(met).sort().reverse().slice(0,14);
+  if (!keys.length) {
+    hist.innerHTML = '<div style="padding:18px 14px;font-family:DM Mono,monospace;font-size:10px;color:var(--muted)">No data yet. Enter your first measurement above.</div>';
+    return;
+  }
+
+  hist.innerHTML = `
+    <div class="mh-row head">
+      <div class="mh-cell head">Date</div>
+      <div class="mh-cell head">Weight</div>
+      <div class="mh-cell head">Body Fat</div>
+      <div class="mh-cell head">Muscle</div>
+    </div>` +
+    keys.map(k => {
+      const m  = met[k];
+      const iT = k===TODAY;
+      return `<div class="mh-row" style="${iT?'border-left:2px solid var(--accent)':''}">
+        <div class="mh-cell" style="${iT?'color:var(--accent)':''}">${k.slice(5)}</div>
+        <div class="mh-cell val">${m.weight!=null ? m.weight+'kg' : '—'}</div>
+        <div class="mh-cell val">${m.fat   !=null ? m.fat+'%'    : '—'}</div>
+        <div class="mh-cell val">${m.muscle!=null ? m.muscle+'kg': '—'}</div>
+      </div>`;
+    }).join('');
+}
+
+// ── RESET ─────────────────────────────────────────────────────
+function resetDay() {
+  if (!confirm("Reset today's checklist?")) return;
+  day = { checked:{}, sets:{}, weigh:false };
+  saveDay(TODAY, day);
+  renderToday();
+  renderWeighUI();
+}
+
+function clearAll() {
+  if (!confirm('Clear ALL data including history and metrics?')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('rtn_')).forEach(k=>localStorage.removeItem(k));
+  day = { checked:{}, sets:{}, weigh:false };
+  renderToday();
+  renderWeighUI();
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.getElementById('dateDisplay').textContent =
+  new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
+
+renderToday();
+renderWeighUI();
+renderMetHist();
+</script>
+</body>
+</html>
